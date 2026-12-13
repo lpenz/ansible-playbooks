@@ -17,6 +17,5 @@
       - pmount
       - renameutils
       - syncthing
-      - tmux
       - ufw
       - vim
