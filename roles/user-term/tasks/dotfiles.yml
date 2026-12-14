@@ -46,4 +46,6 @@
     dest: "{{ lookup('env','HOME') }}/.config/home-manager"
     version: main
     update: false
-  when: ssh_private_key.results | selectattr("stat.exists") | list | length > 0 and not is_rpi
+  when: >-
+    ssh_private_key.results | selectattr("stat.exists") | list | length > 0
+    and not is_rpi

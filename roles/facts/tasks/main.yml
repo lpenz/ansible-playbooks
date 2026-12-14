@@ -4,7 +4,8 @@
   set_fact:
     cacheable: true
     is_raspbian: '{{ ansible_facts["lsb"].id == "Raspbian" }}'
-    is_rpios: '{{ ansible_facts["lsb"].id == "Debian" and ansible_facts["architecture"] == "aarch64" }}'
+    is_rpios: '{{ ansible_facts["lsb"].id == "Debian"
+      and ansible_facts["architecture"] == "aarch64" }}'
 
 - name: Add other facts
   set_fact:

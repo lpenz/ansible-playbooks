@@ -6,7 +6,8 @@
   shell:
     cmd: >
       set -o pipefail;
-      curl -L https://packagecloud.io/lpenz/{{ ansible_facts["lsb"].id | lower }}/gpgkey
+      curl -L
+      https://packagecloud.io/lpenz/{{ ansible_facts["lsb"].id | lower }}/gpgkey
       |
       gpg --dearmor >
       /etc/apt/keyrings/lpenz_{{ ansible_facts["lsb"].id | lower }}.gpg

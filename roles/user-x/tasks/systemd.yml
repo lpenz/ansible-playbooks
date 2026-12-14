@@ -7,8 +7,8 @@
 - name: install templated systemd user graphical services
   template:
     src: systemd-user-x.service.j2
-    dest: "{{ lookup('env','HOME') }}/.config/systemd/user/{{ ansible_user }}-x-{{\
-      \ item.name }}.service"
+    dest: "{{ lookup('env','HOME') }}/.config/systemd/user/\
+      {{ ansible_user }}-x-{{ item.name }}.service"
     mode: 0o644
   loop:
     - name: clipinfo-clipboard
@@ -48,8 +48,9 @@
       exec: /usr/bin/xscreensaver -verbose
     - name: xscreensaver-watch
       exec_pre: logger -t xscreensaver STARTED
-      exec: /bin/bash -c 'set -e -o pipefail; xscreensaver-command -watch | logger
-        -t xscreensaver'
+      exec: >-
+        /bin/bash -c 'set -e -o pipefail; xscreensaver-command -watch
+        | logger -t xscreensaver'
       parent: xscreensaver
   notify: systemd-reload
 
