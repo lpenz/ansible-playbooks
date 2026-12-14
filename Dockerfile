@@ -2,6 +2,7 @@ FROM debian:trixie
 
 # install debian packages:
 ENV DEBIAN_FRONTEND=noninteractive
+# hadolint ignore=DL3008
 RUN set -e -x; \
     apt-get update; \
     apt-get install -y --no-install-recommends locales \
@@ -13,7 +14,8 @@ RUN set -e -x; \
         gnupg \
         git tmux \
         lsb-release \
-        sudo
+        sudo; \
+    rm -rf /var/lib/apt/lists/*
 
 # setup su and locale
 RUN set -e -x; \
