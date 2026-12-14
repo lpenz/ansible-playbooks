@@ -1,17 +1,27 @@
 #!/usr/bin/env python3
+# pyright: reportAttributeAccessIssue=false
+"""Log or save clipboard contents when they change."""
 
-import logging
-import sys
+# gi is a runtime dependency that is not available to static checkers.
+# pylint: disable=import-error,consider-using-with,wrong-import-position
+
 import getopt
+import logging
 import re
+import sys
 import syslog
-import gi
-gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, Gdk, GObject  # noqa: E402
 
+import gi  # type: ignore[import-not-found]
+
+gi.require_version('Gtk', '3.0')
+from gi.repository import (  # type: ignore[import-not-found]  # noqa: E402
+    Gdk,
+    GObject,
+    Gtk,
+)
 
 USAGE = '\n'.join([
-    'Usage: %s [-h] [-l] [-f <file>] [-o <file>]' % sys.argv[0],
+    f'Usage: {sys.argv[0]} [-h] [-l] [-f <file>] [-o <file>]',
     '  Puts clipboard in file or log when it changes.',
     '  -l, --log           Output to syslog, USER NOTICE.',
     '  -m, --max <columns> Max number of chars to diplay per clipboard',
@@ -23,14 +33,20 @@ USAGE = '\n'.join([
     '  -s, --secondary     Only secondary clipboard.',
 ])
 
+LOG = logging.getLogger(__name__)
+
 
 def usage():
+    """Print the usage message."""
     print(USAGE)
 
 
-class Clipboard(object):
-    # signal handler called when the clipboard returns text data
-    def clipboard_text_received(self, clipboard, text):
+class Clipboard:
+    """Watch one X clipboard selection and report its changes."""
+
+    # pylint: disable=too-many-instance-attributes
+    def clipboard_text_received(self, _clipboard, text):
+        """Handle text received from the clipboard."""
         if not text:
             return
         text = ' '.join(text.split('\n')).strip()
@@ -45,9 +61,9 @@ class Clipboard(object):
                                   self.name + ' [' + text + ']')
             if self.fname:
                 if self.bare:
-                    logging.info(text)
+                    LOG.info('%s', text)
                 else:
-                    logging.info(self.name + ' [' + text + ']')
+                    LOG.info('%s [%s]', self.name, text)
             if self.fdout:
                 if self.bare:
                     self.fdout.write(text + '\n')
@@ -55,17 +71,17 @@ class Clipboard(object):
                     self.fdout.write(self.name + ': ' + text + '\n')
                 self.fdout.flush()
             self.last = text
-        return
 
-    # get the clipboard text
     def fetch_clipboard_info(self):
+        """Request the clipboard contents, keeping the timeout running."""
         self.clipboard.request_text(self.clipboard_text_received)
         return True
 
-    def __init__(self, type, name, log, fname, fdout, bare, maxlen):
+    # pylint: disable=too-many-arguments,too-many-positional-arguments
+    def __init__(self, selection, name, log, fname, fdout, bare, maxlen):
         self.last = ''
         self.name = name
-        self.clipboard = Gtk.Clipboard.get(type)
+        self.clipboard = Gtk.Clipboard.get(selection)
         self.clipboard.request_text(self.clipboard_text_received)
         self.log = log
         self.fname = fname
@@ -73,10 +89,11 @@ class Clipboard(object):
         self.bare = bare
         self.maxlen = maxlen
         GObject.timeout_add(1500, self.fetch_clipboard_info)
-        return
 
 
 def main():
+    """Parse the command line and start watching the clipboard."""
+    # pylint: disable=too-many-branches
     fname = False
     log = False
     fdout = False
@@ -87,11 +104,11 @@ def main():
     maxlen = 500
     bare = False
     try:
-        opts, args = getopt.getopt(sys.argv[1:],
-                                   'hlf:o:bcpsm:',
-                                   ['help', 'log', 'file', 'output', 'bare',
-                                    'clipboard', 'primary', 'secondary',
-                                    'max'])
+        opts, _ = getopt.getopt(sys.argv[1:],
+                                'hlf:o:bcpsm:',
+                                ['help', 'log', 'file', 'output', 'bare',
+                                 'clipboard', 'primary', 'secondary',
+                                 'max'])
     except getopt.GetoptError:
         usage()
         sys.exit(2)
@@ -110,7 +127,7 @@ def main():
                                 filename=a,
                                 filemode='a')
         if o in ('-o', '--output'):
-            fdout = open(a, 'a')
+            fdout = open(a, 'a', encoding='utf-8')  # noqa: SIM115
         if o in ('-b', '--bare'):
             bare = True
         if o in ('-c', '--clipboard'):

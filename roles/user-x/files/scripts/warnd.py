@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
+"""Warn the user about something with a one-line message."""
+
+# pylint: disable=consider-using-with
 
 import getopt
-import sys
 import os
+import sys
 
-Options = {
+OPTIONS = {
     'daemon': False,
     'fifo': os.environ['HOME'] + '/warnd_fifo',
     'log': [],
@@ -13,45 +16,49 @@ Options = {
     'wrap': 0,
 }
 
-State = {
+STATE = {
     'currentlog': 0,
 }
 
 USAGE = '\n'.join([
-    'Usage: %s' % sys.argv[0],
+    f'Usage: {sys.argv[0]}',
     '  Warns the user about something, one-liner.',
-    '  -f, --fifo FIFO            Create designed fifo. Default is %s.'
-    % Options['fifo'],
-    '  -l, --log LOG1,LOG2,...    Where to log the messages. '
-    'Userfull with root-tail. Default: no log.',
+    ('  -f, --fifo FIFO            Create designed fifo. '
+     f'Default is {OPTIONS["fifo"]}.'),
+    ('  -l, --log LOG1,LOG2,...    Where to log the messages. '
+     'Userfull with root-tail. Default: no log.'),
 ])
 
 
 def usage():
+    """Print the usage message."""
     print(USAGE)
 
 
 def loga(lines):
-    if len(Options['log']) == 0:
+    """Append a message to the current log file, if any."""
+    if len(OPTIONS['log']) == 0:
         return
-    log = Options['log'][State['currentlog']]
+    log = OPTIONS['log'][STATE['currentlog']]
     hoje = os.popen("date +%b\\ %e\\ %H:%M:%S", 'r')
     line = hoje.read()[:-1] + ' ' + os.environ['USER'] + ' ' + "".join(lines)
     hoje.close()
     log.write(line + "\n")
     print(line)
     log.flush()
-    State['currentlog'] = (State['currentlog'] + 1) % len(Options['log'])
+    STATE['currentlog'] = (STATE['currentlog'] + 1) % len(OPTIONS['log'])
 
 
 def doline(lines):
+    """Log the message and show it to the user."""
     loga(lines)
     os.system("xkbbell")
 
 
 def main():
+    """Parse the command line and wait for messages on the fifo."""
     try:
-        opts, args = getopt.getopt(
+        opts, _ = getopt.getopt(
             sys.argv[1:], 'hf:l:t:s:w:', ['help', 'fifo', 'log', 'wrap'])
     except getopt.GetoptError:
         usage()
@@ -61,24 +68,24 @@ def main():
             usage()
             sys.exit()
         if o in ('-f', '--fifo'):
-            Options['fifo'] = a
+            OPTIONS['fifo'] = a
         if o in ('-l', '--log'):
             for log in a.split(','):
-                Options['log'].append(open(log, 'a'))
+                OPTIONS['log'].append(
+                    open(log, 'a', encoding='utf-8'))  # noqa: SIM115
 
-    cfg = open('%s/.warnd.cfg' % os.environ['HOME'], 'w+')
-    cfg.write(Options['fifo'] + '\n')
-    cfg.close()
+    with open(f'{os.environ["HOME"]}/.warnd.cfg', 'w',
+              encoding='utf-8') as cfg:
+        cfg.write(OPTIONS['fifo'] + '\n')
 
-    os.system('mkfifo %s 2>/dev/null; chmod 0660 %s' %
-              (Options['fifo'], Options['fifo']))
+    os.system(f'mkfifo {OPTIONS["fifo"]} 2>/dev/null; '
+              f'chmod 0660 {OPTIONS["fifo"]}')
 
     while True:
         lines = []
-        fifo = open(Options['fifo'], 'r')
-        for line in fifo.readlines():
-            lines.append(line.strip())
-        fifo.close()
+        with open(OPTIONS['fifo'], 'r', encoding='utf-8') as fifo:
+            for line in fifo:
+                lines.append(line.strip())
         doline(lines)
 
 

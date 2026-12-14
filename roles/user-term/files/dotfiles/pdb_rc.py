@@ -1,14 +1,17 @@
+"""Initialize pdb with a persistent command history."""
+
+import atexit
+import os
+import readline
+
 
 def _pdbrc_init():
     # Save history across sessions
-    import readline
-    import os
     histfile = os.path.join(os.environ['HOME'], ".pdb-pyhist")
     try:
         readline.read_history_file(histfile)
-    except IOError:
+    except OSError:
         pass
-    import atexit
     atexit.register(readline.write_history_file, histfile)
     readline.set_history_length(500)
 

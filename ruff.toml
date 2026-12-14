@@ -1,0 +1,4 @@
+# flake8 already enforces import position; enable it in ruff too so that
+# the `# noqa: E402` directives used around gi.require_version() are used.
+[lint]
+extend-select = ["E402"]

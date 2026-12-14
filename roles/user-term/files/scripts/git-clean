@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 '''Cleans a git repository, but maintains certain files'''
 
+# The script name is part of its user interface.
+# pylint: disable=invalid-name
+
+import logging
 import os
+import subprocess
 import sys
 import tarfile
 import tempfile
-import subprocess
-import logging
 from optparse import OptionParser
-
 
 KEEPERS = [
     ".glimpse_exclude",
@@ -30,40 +32,43 @@ KEEPERS = [
     "equip.mk",
 ]
 
+LOG = logging.getLogger(__name__)
+
 
 def doit():
+    """Archive the keeper files, clean the repository and restore them."""
     tokeep = []
     for f in KEEPERS:
         if not os.path.exists(f):
             continue
         tokeep.append(f)
-    tmp = tempfile.NamedTemporaryFile(suffix='.tar', delete=False)
-    t = tarfile.open(tmp.name, 'w')
-    for f in tokeep:
-        t.add(f)
-    logging.info('Saving ' + str(tokeep))
-    t.close()
+    with tempfile.NamedTemporaryFile(suffix='.tar', delete=False) as tmp:
+        tarname = tmp.name
+    with tarfile.open(tarname, 'w') as tar:
+        for f in tokeep:
+            tar.add(f)
+    LOG.info('Saving %s', tokeep)
     rv = subprocess.call(['git', 'clean', '-xfd'])
     if rv == 0:
         rv = subprocess.call(
             ['git', 'submodule', 'foreach', 'git', 'clean', '-xfd'])
-    t = tarfile.open(tmp.name, 'r')
-    os.unlink(tmp.name)
-    logging.info('Restoring ' + str(tokeep))
-    t.extractall()
-    t.close()
+    with tarfile.open(tarname, 'r') as tar:
+        os.unlink(tarname)
+        LOG.info('Restoring %s', tokeep)
+        tar.extractall()
     return rv
 
 
-def _logging_verbose(option, opt, value, parser):
+def _logging_verbose(_option, _opt, _value, _parser):
     logging.getLogger().setLevel(logging.INFO)
 
 
-def _logging_debug(option, opt, value, parser):
-    logging.getLogger().setLevel(logging.WARN)
+def _logging_debug(_option, _opt, _value, _parser):
+    logging.getLogger().setLevel(logging.WARNING)
 
 
 def main():
+    """Parse the command line and run the cleanup."""
     parser = OptionParser(usage="Usage: %prog",
                           description=__doc__)
     parser.add_option('-v', '--verbose',
@@ -72,7 +77,7 @@ def main():
     parser.add_option('-d', '--debug',
                       action="callback", callback=_logging_debug,
                       help='Show debug messages.')
-    (cfg, args) = parser.parse_args()
+    (_, args) = parser.parse_args()
     if len(args) > 0:
         parser.error('Invalid arguments.')
     prog = os.path.basename(sys.argv[0])

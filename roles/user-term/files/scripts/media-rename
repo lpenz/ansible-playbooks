@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
+'''Rename media files to include their vertical resolution.'''
 
-import sys
-import os
+# The script name is part of its user interface.
+# pylint: disable=invalid-name,import-error
+
 import argparse
-from pymediainfo import MediaInfo
+import os
+import sys
+
+from pymediainfo import MediaInfo  # type: ignore[import-not-found]
 
 
 def videoinfo(filename):
+    """Return the first video track found in filename, or None."""
     mediainfo = MediaInfo.parse(filename)
     for track in mediainfo.tracks:
         if track.track_type == 'Video':
@@ -15,29 +21,31 @@ def videoinfo(filename):
 
 
 def processfile(filename, dryrun=False):
+    """Rename a single file, adding its vertical resolution to the name."""
     info = videoinfo(filename)
     if not info:
-        sys.stderr.write('{}: unable to parse\n'.format(filename))
+        sys.stderr.write(f'{filename}: unable to parse\n')
         return
-    heightstr = '{}p'.format(info.height)
+    heightstr = f'{info.height}p'
     if heightstr in filename:
-        sys.stderr.write('{}: format string {} found\n'.format(
-            filename, heightstr))
+        sys.stderr.write(f'{filename}: format string {heightstr} found\n')
         return
     sep = ' ' if ' ' in os.path.basename(filename) else '.'
     noext, ext = os.path.splitext(filename)
-    newfilename = '{}{}{}{}'.format(noext, sep, heightstr, ext)
-    sys.stdout.write('{} -> {}\n'.format(filename, newfilename))
+    newfilename = f'{noext}{sep}{heightstr}{ext}'
+    sys.stdout.write(f'{filename} -> {newfilename}\n')
     if not dryrun:
         os.rename(filename, newfilename)
 
 
 def processfiles(filenames, dryrun=False):
+    """Process every file in filenames."""
     for filename in filenames:
         processfile(filename, dryrun=dryrun)
 
 
 def main():
+    """Parse the command line and process the given files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('-n',
                         '--dry-run',
