@@ -10,7 +10,7 @@
 local a_frame = {
     type="WSplitRegion",
     regparams = {
-        type = "WFrame", 
+        type = "WFrame",
         frame_style = "frame-tiled"
     }
 }
@@ -54,18 +54,18 @@ ioncore.deflayout("vsplit",
 )
 
 -- Tiling with single 1:1 floating horizontal split
-ioncore.deflayout("hfloat", 
+ioncore.deflayout("hfloat",
     mktiling(mksplit("horizontal", a_frame, a_frame, true))
 )
 
 -- Tiling with single 1:1 floating vertical split
-ioncore.deflayout("vfloat", 
+ioncore.deflayout("vfloat",
     mktiling(mksplit("vertical", a_frame, a_frame, true))
 )
 
 -- Tiling with horizontal and then vertical splits
 ioncore.deflayout("2x2",
-    mktiling(mksplit("horizontal", 
+    mktiling(mksplit("horizontal",
                      mksplit("vertical", a_frame, a_frame),
                      mksplit("vertical", a_frame, a_frame))
     )

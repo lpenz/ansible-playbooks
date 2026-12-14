@@ -2,7 +2,7 @@
 -- Notion tiling module configuration file
 --
 
--- Bindings for the tilings. 
+-- Bindings for the tilings.
 
 defbindings("WTiling", {
     bdoc("Split current frame."),
@@ -10,7 +10,7 @@ defbindings("WTiling", {
 	kpress(META.."KP_Right", "WTiling.split_at(_, _sub, 'right', true)"),
 	kpress(META.."KP_Up",    "WTiling.split_at(_, _sub, 'up', true)"),
 	kpress(META.."KP_Left",  "WTiling.split_at(_, _sub, 'left', true)"),
-    
+
 	bdoc("Destroy current frame."),
 	kpress(META.."KP_Begin", "WTiling.unsplit_at(_, _sub)"),
 })
@@ -25,23 +25,23 @@ defbindings("WFrame.floating", {
 -- Context menu for tiled workspaces.
 
 defctxmenu("WTiling", "Tiling", {
-    menuentry("Destroy frame", 
+    menuentry("Destroy frame",
               "WTiling.unsplit_at(_, _sub)"),
 
-    menuentry("Split vertically", 
+    menuentry("Split vertically",
               "WTiling.split_at(_, _sub, 'bottom', true)"),
-    menuentry("Split horizontally", 
+    menuentry("Split horizontally",
               "WTiling.split_at(_, _sub, 'right', true)"),
-    
+
     menuentry("Flip", "WTiling.flip_at(_, _sub)"),
     menuentry("Transpose", "WTiling.transpose_at(_, _sub)"),
-    
+
     menuentry("Untile", "mod_tiling.untile(_)"),
-    
+
     submenu("Float split", {
-        menuentry("At left", 
+        menuentry("At left",
                   "WTiling.set_floating_at(_, _sub, 'toggle', 'left')"),
-        menuentry("At right", 
+        menuentry("At right",
                   "WTiling.set_floating_at(_, _sub, 'toggle', 'right')"),
         menuentry("Above",
                   "WTiling.set_floating_at(_, _sub, 'toggle', 'up')"),
@@ -50,9 +50,9 @@ defctxmenu("WTiling", "Tiling", {
     }),
 
     submenu("At root", {
-        menuentry("Split vertically", 
+        menuentry("Split vertically",
                   "WTiling.split_top(_, 'bottom')"),
-        menuentry("Split horizontally", 
+        menuentry("Split horizontally",
                   "WTiling.split_top(_, 'right')"),
         menuentry("Flip", "WTiling.flip_at(_)"),
         menuentry("Transpose", "WTiling.transpose_at(_)"),
@@ -60,7 +60,7 @@ defctxmenu("WTiling", "Tiling", {
 })
 
 
--- Extra context menu extra entries for floatframes. 
+-- Extra context menu extra entries for floatframes.
 
 defctxmenu("WFrame.floating", "Floating frame", {
     append=true,

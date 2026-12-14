@@ -3,9 +3,9 @@
 --
 
 
--- 
+--
 -- Bindings. This includes global bindings and bindings common to
--- screens and all types of frames only. See modules' configuration 
+-- screens and all types of frames only. See modules' configuration
 -- files for other bindings.
 --
 
@@ -16,7 +16,7 @@
 --
 -- The variable META should contain a string of the form 'Mod1+'
 -- where Mod1 maybe replaced with the modifier you want to use for most
--- of the bindings. Similarly ALTMETA may be redefined to add a 
+-- of the bindings. Similarly ALTMETA may be redefined to add a
 -- modifier to some of the F-key bindings.
 
 defbindings("WScreen", {
@@ -62,7 +62,7 @@ defbindings("WGroupCW", {
 -- WMPlex context bindings
 --
 -- These bindings work in frames and on screens. The innermost of such
--- contexts/objects always gets to handle the key press. 
+-- contexts/objects always gets to handle the key press.
 
 defbindings("WMPlex", {
     bdoc("Close current object."),
@@ -103,7 +103,7 @@ defbindings("WMPlex.toplevel", {
 
     bdoc("Toggle client window full-screen mode"),
     kpress_wait(META.."F11",
-                "WClientWin.set_fullscreen(_sub, 'toggle')", 
+                "WClientWin.set_fullscreen(_sub, 'toggle')",
                 "_sub:WClientWin"),
 
     bdoc("Terminal"),
@@ -214,7 +214,8 @@ local mykeys = {
 	{ key = "K"      , strfunc = "m_:dec_index(m_sub)" },
 	{ key = "L"      , strfunc = "m_:inc_index(m_sub)" },
 	{ key = "X"      , strfunc = "ioncore.tagged_attach(_)" },
-	{ key = "N"      , strfunc = "mod_query.query(m_, 'Enter name:', m_:manager():name(), function(mplex, string) mplex:manager():set_name(string); end)" },
+	{ key = "N"      , strfunc = "mod_query.query(m_, 'Enter name:', m_:manager():name(), " ..
+	                             "function(mplex, string) mplex:manager():set_name(string); end)" },
 	{ key = "B"      , strfunc = "p_:set_mode('tiled-alt')" },
 	{ key = "V"      , strfunc = "p_:set_mode('tiled')" },
 	{ key = "S"      , strfunc = "p_:begin_kbresize()" },
@@ -224,12 +225,12 @@ local mykeys = {
 }
 
 for level,key in pairs({ META, META.."Mod1+" , META.."Control+", META.."Mod1+Control+", }) do
-	local xhood = function(level, x)
-		if level == 0 then
+	local xhood = function(lvl, x)
+		if lvl == 0 then
 			return "_sub"
 		end
 		local rv = "_"
-		for i=2,level do
+		for _=2,lvl do
 			rv = rv .. ":"..x.."()"
 		end
 		return rv
@@ -249,7 +250,7 @@ end
 defbindings("WFrame", wframetoplevel)
 
 -- WMoveresMode context bindings
--- 
+--
 -- These bindings are available keyboard move/resize mode. The mode
 -- is activated on frames with the command begin_kbresize (bound to
 -- META.."R" above by default).
@@ -302,7 +303,7 @@ defbindings("WMoveresMode", {
 defmenu("mainmenu", {
     menuentry("Run...",         "mod_query.query_exec(_)"),
     menuentry("Terminal",       "mod_query.exec_on_merr(_, XTERM or 'x-terminal-emulator')"),
-    menuentry("Lock screen",    
+    menuentry("Lock screen",
         "notioncore.exec_on(_, notioncore.lookup_script('notion-lock'))"),
     menuentry("Help",           "mod_query.query_man(_)"),
     menuentry("About Notion",      "mod_query.show_about_ion(_)"),
@@ -337,7 +338,7 @@ defctxmenu("WFrame", "Frame", {
 -- Context menu for groups (workspaces, client windows)
 defctxmenu("WGroup", "Group", {
     menuentry("Toggle tag",     "WRegion.set_tagged(_, 'toggle')"),
-    menuentry("De/reattach",    "ioncore.detach(_, 'toggle')"), 
+    menuentry("De/reattach",    "ioncore.detach(_, 'toggle')"),
 })
 
 

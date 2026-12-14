@@ -43,12 +43,12 @@ defwinprop{
 }
 
 -- https://sourceforge.net/tracker/?func=detail&aid=3471910&group_id=314802&atid=1324528
-defwinprop{ 
-    class = "Gimp", 
+defwinprop{
+    class = "Gimp",
     acrobatic = true,
 }
 
--- You might want to enable these if you really must use XMMS. 
+-- You might want to enable these if you really must use XMMS.
 --[[
 defwinprop{
     class = "xmms",
@@ -66,7 +66,7 @@ defwinprop{
 
 
 -- Define some additional title shortening rules to use when the full
--- title doesn't fit in the available space. The first-defined matching 
+-- title doesn't fit in the available space. The first-defined matching
 -- rule that succeeds in making the title short enough is used.
 ioncore.defshortening("(.*) - Mozilla(<[0-9]+>)", "$1$2$|$1$<...$2")
 ioncore.defshortening("(.*) - Mozilla", "$1$|$1$<...")
